@@ -136,10 +136,7 @@ async fn admin_is_read_only_and_blocked_from_customers_settings_and_mutations(ap
         .assert_ok()
         .assert_inertia()
         .component("Timeline/Index");
-    app.get("/timeline")
-        .acting_as(&admin)
-        .await
-        .assert_redirect_to("/");
+    app.get("/timeline").acting_as(&admin).await.assert_redirect_to("/");
     app.get("/availability")
         .acting_as(&admin)
         .await
