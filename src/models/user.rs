@@ -1,4 +1,4 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, RememberToken, policy};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
@@ -39,6 +39,27 @@ impl User {
 
     pub fn is_admin(&self) -> bool {
         self.role == UserRole::Admin
+    }
+}
+
+pub struct AccessPolicy;
+
+#[policy]
+impl AccessPolicy {
+    pub fn view_operations(user: &User) -> bool {
+        user.is_active
+    }
+
+    pub fn manage_operations(user: &User) -> bool {
+        user.is_active && user.is_super_admin()
+    }
+
+    pub fn access_customers(user: &User) -> bool {
+        user.is_active && user.is_super_admin()
+    }
+
+    pub fn access_settings(user: &User) -> bool {
+        user.is_active && user.is_super_admin()
     }
 }
 

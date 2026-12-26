@@ -1,1 +1,11 @@
-pub mod welcome;
+pub mod audit_logs;
+pub mod auth;
+pub mod availability;
+pub mod booking_whatsapp;
+pub mod bookings;
+pub mod customers;
+pub mod settings;
+pub mod timeline;
+pub mod today;
+pub mod vehicle_barcodes;
+pub mod vehicles;

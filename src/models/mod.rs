@@ -4,4 +4,4 @@ mod user;
 
 pub use app_setting::AppSetting;
 pub use branch::{Branch, BranchFactory};
-pub use user::{User, UserFactory, UserRole};
+pub use user::{AccessPolicy, User, UserFactory, UserRole};
