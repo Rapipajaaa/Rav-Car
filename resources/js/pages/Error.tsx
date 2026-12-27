@@ -22,23 +22,23 @@ export default function Error({ error }: Props) {
               : error.message;
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#f6f7f8] px-6 text-[#171717]">
-            <main className="w-full max-w-md rounded-2xl border border-neutral-900/8 bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                <p className="font-mono text-[13px] font-medium tabular-nums text-[#737373]">HTTP {error.status}</p>
-                <h1 className="mt-2 text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-[#171717]">
+        <div className="flex min-h-screen items-center justify-center bg-[#FBFBF8] px-6 text-[#1C1B18]">
+            <main className="w-full max-w-md rounded-2xl border border-[#E8E6DF] bg-white p-8 shadow-[0_1px_2px_rgba(24,24,20,0.04)]">
+                <p className="font-mono text-[12px] font-medium tabular-nums text-[#78756C]">HTTP {error.status}</p>
+                <h1 className="mt-2 font-serif text-[28px] leading-[1.15] font-semibold tracking-[-0.015em] text-[#1C1B18]">
                     {error.status === 403
-                        ? 'Akses ditolak'
+                        ? 'Akses Ditolak'
                         : error.status === 404
-                          ? 'Halaman tidak ditemukan'
-                          : 'Terjadi kesalahan'}
+                          ? 'Halaman Tidak Ditemukan'
+                          : 'Terjadi Kesalahan'}
                 </h1>
-                <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">{subtitle}</p>
+                <p className="mt-2 text-[14px] leading-[1.6] text-[#57544D]">{subtitle}</p>
                 <Link
                     href={isAuthenticated ? '/' : '/login'}
-                    className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-neutral-900/12 bg-white px-3.5 text-[13px] font-medium text-[#171717] transition-colors duration-150 hover:bg-[#f1f3f5]"
+                    className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#2F5E48] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#254C3A]"
                 >
-                    <IconArrowLeft className="text-[#525252]" />
-                    <span>{isAuthenticated ? 'Kembali ke Timeline' : 'Ke halaman masuk'}</span>
+                    <IconArrowLeft />
+                    <span>{isAuthenticated ? 'Kembali ke Dasbor' : 'Ke halaman masuk'}</span>
                 </Link>
             </main>
         </div>

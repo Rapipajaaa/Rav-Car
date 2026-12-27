@@ -135,8 +135,14 @@ async fn admin_is_read_only_and_blocked_from_customers_settings_and_mutations(ap
         .await
         .assert_ok()
         .assert_inertia()
+        .component("Dashboard/Index")
+        .missing("sidebar_counts.total_customers");
+    app.get("/timeline")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_inertia()
         .component("Timeline/Index");
-    app.get("/timeline").acting_as(&admin).await.assert_redirect_to("/");
     app.get("/availability")
         .acting_as(&admin)
         .await
@@ -250,10 +256,19 @@ async fn admin_is_read_only_and_blocked_from_customers_settings_and_mutations(ap
         .assert_inertia()
         .component("Settings/Index");
     app.get("/audit-logs").acting_as(&super_admin).await.assert_ok();
-    app.post("/vehicles").acting_as(&super_admin).await.assert_status(501);
+    app.post("/vehicles")
+        .from("/vehicles")
+        .acting_as(&super_admin)
+        .form([("plate_number", "")])
+        .await
+        .assert_redirect_back_with_errors(&["branch_id", "plate_number"]);
     app.post("/bookings").acting_as(&super_admin).await.assert_status(501);
     app.post("/customers").acting_as(&super_admin).await.assert_status(501);
-    app.patch("/settings").acting_as(&super_admin).await.assert_status(501);
+    app.patch("/settings")
+        .acting_as(&super_admin)
+        .form([("min_buffer_hours", "2")])
+        .await
+        .assert_redirect_to("/settings");
 
     Ok(())
 }
@@ -342,7 +357,7 @@ async fn shared_inertia_props_report_realtime_wib_kpis_and_omit_secrets(app: App
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Timeline/Index")
+        .component("Dashboard/Index")
         .equals("auth.user.role", "super_admin")
         .missing("auth.user.password_hash")
         .missing("auth.user.remember_token")
@@ -352,7 +367,11 @@ async fn shared_inertia_props_report_realtime_wib_kpis_and_omit_secrets(app: App
         .equals("kpis.active_rtr", 1)
         .equals("kpis.available_today", 1)
         .equals("kpis.schedule_conflicts", 1)
-        .equals("kpis.timezone_label", "WIB");
+        .equals("kpis.due_returns_today", 3)
+        .equals("kpis.timezone_label", "WIB")
+        .equals("sidebar_counts.total_vehicles", 3)
+        .equals("sidebar_counts.due_returns_today", 3)
+        .equals("sidebar_counts.total_customers", 1);
 
     Ok(())
 }

@@ -1,5 +1,5 @@
 use laravel::db;
-use laravel::time::{Dates, ToSpan, civil::Weekday};
+use laravel::time::{Dates, Timestamp, ToSpan, civil::Weekday};
 use serde::Serialize;
 
 const JAKARTA_TZ: &str = "Asia/Jakarta";
@@ -12,15 +12,36 @@ pub struct KpiSummary {
     pub active_rtr: i64,
     pub available_today: i64,
     pub schedule_conflicts: i64,
+    pub due_returns_today: i64,
     pub today_label: String,
     pub today_short: String,
     pub timezone_label: &'static str,
 }
 
-pub async fn kpis() -> laravel::Result<KpiSummary> {
+pub fn today_wib_window() -> laravel::Result<(Timestamp, Timestamp, String)> {
     let now_wib = laravel::now().in_tz(JAKARTA_TZ)?;
     let day_start = now_wib.start_of_day()?.timestamp();
     let day_end = now_wib.plus(1.day()).start_of_day()?.timestamp();
+    let today_short = format!(
+        "{} {} {}",
+        now_wib.day(),
+        indonesian_month_short(now_wib.month()),
+        now_wib.year()
+    );
+
+    Ok((day_start, day_end, today_short))
+}
+
+pub async fn total_customers() -> laravel::Result<i64> {
+    Ok(db::query!("SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0))
+}
+
+pub async fn kpis() -> laravel::Result<KpiSummary> {
+    let now_wib = laravel::now().in_tz(JAKARTA_TZ)?;
+    let (day_start, day_end, today_short) = today_wib_window()?;
 
     let total_vehicles = db::query!("SELECT COUNT(*) FROM vehicles WHERE deleted_at IS NULL")
         .scalar::<i64>()
@@ -73,6 +94,19 @@ pub async fn kpis() -> laravel::Result<KpiSummary> {
     .await?
     .unwrap_or(0);
 
+    let due_returns_today = db::query!(
+        "SELECT COUNT(*)
+         FROM bookings b
+         JOIN vehicles v ON v.id = b.vehicle_id
+         WHERE v.deleted_at IS NULL
+           AND b.status IN ('booked', 'ongoing')
+           AND b.end_at >= {day_start}
+           AND b.end_at < {day_end}"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+
     let buffer_hours = db::query!("SELECT value FROM app_settings WHERE key = 'min_buffer_hours'")
         .scalar::<String>()
         .await?
@@ -110,13 +144,14 @@ pub async fn kpis() -> laravel::Result<KpiSummary> {
         active_rtr,
         available_today: (total_vehicles - busy_today).max(0),
         schedule_conflicts,
+        due_returns_today,
         today_label: format!("{weekday}, {day} {month} {year}"),
-        today_short: format!("{day} {month} {year}"),
+        today_short,
         timezone_label: "WIB",
     })
 }
 
-pub fn format_wib_datetime(timestamp: laravel::time::Timestamp) -> laravel::Result<String> {
+pub fn format_wib_datetime(timestamp: Timestamp) -> laravel::Result<String> {
     let local = timestamp.in_tz(JAKARTA_TZ)?;
     let month = indonesian_month_short(local.month());
 

@@ -14,9 +14,16 @@ export interface KpiSummary {
     active_rtr: number;
     available_today: number;
     schedule_conflicts: number;
+    due_returns_today: number;
     today_label: string;
     today_short: string;
     timezone_label: string;
+}
+
+export interface SidebarCounts {
+    due_returns_today: number;
+    total_vehicles: number;
+    total_customers: number | null;
 }
 
 export interface SharedProps {
@@ -26,5 +33,6 @@ export interface SharedProps {
         user: AuthUser | null;
     };
     kpis: KpiSummary | null;
+    sidebar_counts: SidebarCounts | null;
     [key: string]: unknown;
 }

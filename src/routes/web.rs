@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    audit_logs, auth, availability, booking_whatsapp, bookings, customers, settings, timeline, today, vehicle_barcodes,
-    vehicles,
+    audit_logs, auth, availability, booking_whatsapp, bookings, branches, customers, dashboard, holidays, sales_reps,
+    settings, staff_users, timeline, today, vehicle_barcodes, vehicles,
 };
 use crate::http::middleware::{enforce_read_only_for_admin, ensure_active_user, require_super_admin};
 
@@ -17,8 +17,8 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", auth::destroy);
 
         route.middleware(enforce_read_only_for_admin).group(|route| {
-            route.get("/", timeline::index);
-            route.redirect("/timeline", "/");
+            route.get("/", dashboard::index);
+            route.get("/timeline", timeline::index);
             route.get("/availability", availability::index);
             route.get("/today", today::index);
             route.get("/vehicles", vehicles::index);
@@ -35,13 +35,22 @@ pub fn routes(route: &mut Router) {
 
             route.get("/settings", settings::index);
             route.patch("/settings", settings::update);
-            route.post("/settings/users", settings::store_user);
+            route.post("/settings/holidays", holidays::store);
+            route.delete("/settings/holidays/{holiday}", holidays::destroy);
+            route.post("/settings/branches", branches::store);
+            route.patch("/settings/branches/{branch}", branches::update);
+            route.delete("/settings/branches/{branch}", branches::destroy);
+            route.post("/settings/sales-reps", sales_reps::store);
+            route.patch("/settings/sales-reps/{sales_rep}", sales_reps::update);
+            route.delete("/settings/sales-reps/{sales_rep}", sales_reps::destroy);
+            route.post("/settings/users", staff_users::store);
+            route.patch("/settings/users/{user}", staff_users::update);
             route.get("/audit-logs", audit_logs::index);
 
             route.post("/vehicles", vehicles::store);
-            route.put("/vehicles/{vehicle_id}", vehicles::update);
-            route.patch("/vehicles/{vehicle_id}", vehicles::update);
-            route.delete("/vehicles/{vehicle_id}", vehicles::destroy);
+            route.put("/vehicles/{vehicle}", vehicles::update);
+            route.patch("/vehicles/{vehicle}", vehicles::update);
+            route.delete("/vehicles/{vehicle}", vehicles::destroy);
             route.post("/vehicles/{vehicle_id}/barcode", vehicle_barcodes::store);
             route.delete("/vehicles/{vehicle_id}/barcode", vehicle_barcodes::destroy);
 

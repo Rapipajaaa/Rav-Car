@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use laravel::rate_limit::Limit;
 use laravel::validation::invalid;
 
-use crate::http::handlers::timeline;
+use crate::http::handlers::dashboard;
 use crate::models::User;
 
 #[laravel::input]
@@ -37,7 +37,7 @@ pub async fn store(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel:
         invalid!(email => "Akun Anda dinonaktifkan. Hubungi Super Admin.");
     }
 
-    Ok(Redirect::intended(timeline::index, ()))
+    Ok(Redirect::intended(dashboard::index, ()))
 }
 
 pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
