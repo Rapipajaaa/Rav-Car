@@ -109,24 +109,15 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
   - **Floating Pill Filter Bar:** Centered white `rounded-full` bar (`border border-[#E8E6DF] shadow-xs p-1`) for tab filters with pastel-tinted numeric count badges (ideal for `Semua / Reguler / RTR` on Penyewa, branch filters on Armada, and status filters).
   - **Data Table Container:** White `rounded-2xl` card with an integrated toolbar (`Group by` dropdown on the left; inline search input + filter icon on the right), spacious rows, pastel status pills with tiny leading icons, and clean row actions.
 
-### Mandatory End-of-Task Report Format
-At the end of every completed task or phase, ALWAYS append this exact report:
+### Mandatory Progress Tracking (`TIMELINE.md`)
+- Maintain `TIMELINE.md` in the project root as the single log of completed phases, verification results, and touched files.
+- At the end of every completed task or phase:
+  1. Update the status table at the top of `TIMELINE.md` (do NOT erase previous phase logs—append/update only the current phase entry).
+  2. Record under the current phase section: date, build/test results (`cargo clippy --all-targets`, `cargo test -- --test-threads=1`, `npm run types:check`, `npm run check`, `npm run build`), short summary of changes, and the list of `[BARU]` / `[UBAH]` / `[HAPUS]` files.
+  3. Record any notable architectural decisions, migrations, or follow-up caveats (e.g., pending manual checks).
+- **Short Chat Reply Rule:** Do NOT repeat the full list of modified files in the chat response. End every completed task strictly with:
 
-#### Laporan Pekerjaan — [Nama Fase]
-**Status Build & Test:**
-- `cargo clippy --all-targets`: [Lulus / Gagal]
-- `cargo fmt`: [Lulus / Gagal]
-- `cargo test -- --test-threads=1`: [Lulus (X passed) / Gagal]
-- `npm run types:check` & `npm run check`: [Lulus / Gagal / N/A]
-- `npm run build`: [Lulus / Gagal / N/A]
-
-**Daftar File yang Dikerjakan:**
-- **[BARU]** `path/file` — (fungsi singkat 1 baris)
-- **[UBAH]** `path/file` — (ringkasan perubahan 1 baris)
-- **[HAPUS]** `path/file` — (alasan)
-
-**Langkah Verifikasi Manual:**
-1. [Cara singkat mengecek hasil fase ini di browser / database]
-2. [...]
-
-**Status:** Menunggu konfirmasi Anda sebelum lanjut ke fase berikutnya.
+#### Ringkasan — [Nama Fase]
+- **Status:** [Lulus / Ada Catatan] (rincian file & hasil test lengkap telah dicatat di `TIMELINE.md`)
+- **Cek Cepat di Browser/DB:** [1–3 langkah singkat verifikasi manual]
+- **Berikutnya:** Menunggu konfirmasi untuk lanjut ke fase berikutnya.

@@ -82,7 +82,7 @@ export default function DashboardIndex({ branch_summaries, fleet_today, today_sh
 
             <div className="space-y-6">
                 <PageHeader
-                    breadcrumbs={['RAV Car Rental', 'Dasbor']}
+                    breadcrumbs={['RAV Car Rental', 'Dasboard']}
                     title="Dasbor"
                     subtitle={kpis ? `${kpis.today_label} · ${kpis.timezone_label}` : undefined}
                     action={
